@@ -11,14 +11,15 @@ app.use(express.json());
 
 const PRIVATE_APP_ACCESS = process.env.PRIVATE_APP_ACCESS;
 
-// 👇 Your custom object ID
+// ✅ Your custom object ID
 const OBJECT_TYPE = '2-229128910';
 
 /* -------------------------
 ROUTE 1: HOMEPAGE
 --------------------------*/
 app.get("/", async (req, res) => {
-    const url = `https://api.hubapi.com/crm/v3/objects/${OBJECT_TYPE}?limit=10`;
+    // ✅ FIXED: use pet_name instead of name
+    const url = `https://api.hubapi.com/crm/v3/objects/${OBJECT_TYPE}?limit=10&properties=pet_name,breed,age`;
 
     const headers = {
         Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
@@ -28,13 +29,16 @@ app.get("/", async (req, res) => {
     try {
         const resp = await axios.get(url, { headers });
 
+        console.log(resp.data.results);
+
         res.render("homepage", {
-            title: "Homepage",
+            title: "Custom Object Records",
             data: resp.data.results
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("GET ERROR:", error.response?.data || error.message);
+        res.send("Error fetching data");
     }
 });
 
@@ -58,11 +62,12 @@ app.post("/update-cobj", async (req, res) => {
         'Content-Type': 'application/json'
     };
 
+    // ✅ FIXED: use pet_name and ensure age is number
     const body = {
         properties: {
-            name: req.body.name,
+            pet_name: req.body.name,
             breed: req.body.breed,
-            age: req.body.age
+            age: parseInt(req.body.age)
         }
     };
 
@@ -70,7 +75,8 @@ app.post("/update-cobj", async (req, res) => {
         await axios.post(url, body, { headers });
         res.redirect("/");
     } catch (error) {
-        console.error(error);
+        console.error("POST ERROR:", error.response?.data || error.message);
+        res.send("Error creating record");
     }
 });
 

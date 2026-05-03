@@ -1,0 +1,23 @@
+doctype html
+html
+  head
+    title= title
+  body
+    h1 Add New Record
+
+    a(href="/") Return to the homepage
+
+    form(action="/update-cobj" method="POST")
+      label Name:
+      input(type="text" name="pet_name" required)
+      br
+
+      label Breed:
+      input(type="text" name="breed" required)
+      br
+
+      label Age:
+      input(type="number" name="age" min="0" required)
+      br
+
+      button(type="submit") Submit
